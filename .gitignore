@@ -1,4 +1,6 @@
 .venv
 .idea
-store/russian_news.txt
-store/russian_news_corpus
+store
+rawData
+models
+db

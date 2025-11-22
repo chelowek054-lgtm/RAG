@@ -1,6 +1,6 @@
 from typing import Dict, Any
-from db.VectorDB import VectorDB
-from models.LLMModel import LLMModel
+from utils.VectorDB import VectorDB
+from utils.LLMModel import LLMModel
 
 
 class RAGRequestProcessor:
@@ -31,9 +31,18 @@ class RAGRequestProcessor:
         # Генерация ответа с использованием LLM
         llm_response = self.llm_model.generate_response(query, context_docs)
 
+        # Обрабатываем случай ошибки при генерации
+        if llm_response.get('error'):
+            return {
+                "response": llm_response['response'],
+                "context_used": llm_response.get('context_used', len(context_docs)),
+                "search_results": search_results,
+                "error": True
+            }
+
         return {
-            "response": llm_response['response'],
-            "context_used": llm_response['context_used'],
+            "response": llm_response.get('response', 'Не удалось получить ответ'),
+            "context_used": llm_response.get('context_used', len(context_docs)),
             "search_results": search_results,
             "model_info": {
                 "model": llm_response.get('model'),
